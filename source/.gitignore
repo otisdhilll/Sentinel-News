@@ -1,0 +1,23 @@
+BrowserProfile/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+python-path.txt
+*-local-backup.json
+*backup*.json
+workspace-sync/
+*.new
+
+# Local video API credentials
+video-secrets.json
+*.dpapi
+windy-*.tmp
+.env
+__pycache__/
+
+PreviewProfile/
+
+# Downloaded optional local runtime
+gesture-runtime-*/

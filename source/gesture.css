@@ -1,0 +1,63 @@
+/* Optional optical controls; scoped to the persistent map stage. */
+#gesture-toggle.gest-active{color:#9ff9df;border-color:#81e1c9;box-shadow:0 0 10px #65d6bd45}
+.gest-panel{position:absolute;z-index:15;left:12px;bottom:12px;width:min(310px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px;background:linear-gradient(145deg,#0e2333f5,#07131df9);border:1px solid #477b89;box-shadow:0 8px 30px #0009;color:#d3e7ee;font:12px/1.35 system-ui,sans-serif;pointer-events:auto}
+.gest-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.gest-panel header strong,.gest-panel header small{display:block;letter-spacing:1px;font:600 11px/1.6 Consolas,monospace}.gest-panel header small{color:#8eb1c4;font-size:10px}.gest-panel header button{padding:0 8px;font-size:20px}.gest-mode{font:600 11px/1.5 Consolas,monospace;color:#9cf4e2;min-height:18px;letter-spacing:.35px}.gest-panel canvas{width:100%;aspect-ratio:4/3;height:auto;display:block;background:repeating-linear-gradient(0deg,#0a1722,#0a1722 19px,#203645 20px);border:1px solid #2e5367}.gest-status{margin:7px 0;color:#c4dbe5;min-height:28px}.gest-buttons{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}.gest-buttons button{padding:5px 8px;font-size:11px}.gest-setting{display:flex;align-items:center;gap:8px;margin:5px 0;color:#c5dfeb}.gest-setting input[type=range]{flex:1;min-width:0;accent-color:#83e9d4}.gest-guide{border-top:1px solid #355565;padding:7px 0;color:#b7d7e5}.gest-privacy{font-size:10px;color:#9ebac9}.gest-capture{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0}.gest-reticle{position:absolute;z-index:14;width:30px;height:30px;transform:translate(-50%,-50%);border:1px solid #99f6ec;border-radius:50%;box-shadow:0 0 8px #69f1e9aa,inset 0 0 6px #69f1e94a;pointer-events:none}.gest-reticle:before,.gest-reticle:after{content:'';position:absolute;background:#9df9ee;left:50%;top:50%;transform:translate(-50%,-50%)}.gest-reticle:before{width:42px;height:1px}.gest-reticle:after{width:1px;height:42px}.gest-reticle.clutched{border-color:#ffd08c;box-shadow:0 0 10px #ffd08c99}
+
+.gest-panel.compact{width:min(300px,calc(100% - 24px))}.gest-panel.compact :is(canvas,.gest-setting,.gest-guide,.gest-privacy){display:none}.gest-panel.compact> .gest-buttons:nth-last-of-type(2){display:none}
+
+.gest-pointer{position:fixed;z-index:2147483000;width:20px;height:20px;border-radius:50%;box-shadow:0 0 9px #69f1e9aa;pointer-events:none}.gest-pointer:before{width:30px}.gest-pointer:after{height:30px}.gest-pointer.on-target{border-color:#ffcf86;box-shadow:0 0 12px #ffcf86aa}.gest-mode-buttons button[aria-pressed=true]{color:#ffcf86;border-color:#ffcf86}.gest-reticle[hidden]{display:none!important}
+
+.g-monitor{border-top:1px solid #345364;padding-top:3px;font:11px/1.55 Consolas,monospace;color:#9fc2d4;font-variant-numeric:tabular-nums}
+#g-stats>div{display:flex;justify-content:space-between;gap:5px}
+#g-stats b,#g-runtime{color:#97f3de;font-weight:500}
+#g-stats{padding:5px 0}
+.g-foot{display:block;color:#a7bfd1;font:11px/1.4 system-ui}
+#g-stats[hidden],#g-stats[hidden]+.g-foot,.gest-panel canvas[hidden]{display:none!important}
+.gest-panel canvas{max-height:155px;object-fit:contain}
+.gest-panel.compact .g-monitor .gest-setting{display:flex}
+
+
+.gest-reticle{top:0;left:0;will-change:transform}
+.gest-panel{width:min(326px,calc(100% - 24px));overscroll-behavior:contain;scrollbar-width:thin}
+.gest-panel .g-power{position:sticky;top:-12px;background:#0c2030;z-index:3;padding:4px 0}
+.g-power button:enabled{background:#104940;border:1px solid #5ac6b7;color:#d5fff6}
+.g-power button:last-child:enabled{background:#522d26;border-color:#da9778;color:#ffe3cc}
+.g-config label{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:4px 0}
+.g-config select{max-width:62%;font-size:12px;height:27px;padding:2px 5px}
+.g-options summary{color:#a8d4e7;cursor:pointer;padding:5px 0}
+.g-options[open]{border-bottom:1px solid #355565;padding-bottom:5px}
+.g-switches{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:11px}
+.g-config input{accent-color:#71e2cb;margin:0}
+.gest-panel.compact :is(.g-options,.g-config>label,.gest-status,.g-foot){display:none}
+.gest-panel.compact .g-power{display:flex}
+.gest-panel .gest-mode-buttons{margin-bottom:1px}
+.g-monitor{margin-bottom:5px}
+.gest-panel canvas{height:auto}
+
+
+/* The narrow desktop layout stacks the wire below a short map. Keep diagnostics
+   and camera controls reachable within the window even in that layout. */
+@media(max-width:1050px){
+  #app .gest-panel{position:fixed;left:calc(var(--sw,68px) + 12px);bottom:auto;top:min(145px,21vh);max-height:calc(100dvh - min(145px,21vh) - 12px);width:min(320px,calc(100vw - var(--sw,68px) - 24px))}
+  #app .gest-panel.compact{width:min(275px,calc(100vw - var(--sw,68px) - 24px))}
+}
+.gest-panel.compact .g-switches{display:none}
+.gest-panel .g-power button[hidden]{display:none!important}
+
+
+.g-motion{margin:0 0 4px}
+.g-motion label{display:grid;grid-template-columns:100px 1fr 46px;align-items:center;gap:5px;margin:6px 0}
+.g-motion input{min-width:0;width:100%;accent-color:#80edd0}
+.g-motion output{text-align:right;color:#9bf7e2;font:11px Consolas,monospace}
+.g-motion button{margin-top:7px;font-size:11px}
+
+.gest-mode-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.gest-mode-buttons button[aria-pressed=true]{color:#9efbe0;background:#123d3c;border-color:#64d9be}
+#app .gest-hover{outline:2px solid #85f9d5!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #19585188}
+.gest-flash{position:fixed;z-index:2147483001;pointer-events:none;transform:translate(-50%,-50%);padding:4px 9px;border-radius:3px;background:#b5f9e6;color:#061d27;border:1px solid #ddfff7;font:600 11px/1.4 system-ui;box-shadow:0 2px 8px #00141c88}
+.gest-flash[hidden]{display:none!important}
+.gest-pointer.clutched{background:#ffe49738;box-shadow:0 0 0 5px #ffb43828}
+
+#g-history>div{border-left:2px solid #376d74;padding:3px 7px;margin:5px 0;background:#102932}
+#g-history b{color:#97f3de;font-weight:500}
+.g-runs[hidden]{display:none!important}

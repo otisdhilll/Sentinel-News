@@ -1,0 +1,5 @@
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const h=(t,a,...c)=>{const e=document.createElement(t),p=[];for(const k in a||{}){const v=a[k];if(k==="value"||k==="checked")p.push([k,v]);else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="class")e.className=v;else if(k.startsWith("aria-")&&typeof v==="boolean")e.setAttribute(k,String(v));else if(v===true)e.setAttribute(k,"");else if(v!==false&&v!=null)e.setAttribute(k,v)}for(const x of c.flat(9))if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(x));p.forEach(([k,v])=>e[k]=v);return e};
+const sel=(opts,val,fn,id)=>h("select",{id,value:val,onchange:e=>fn&&fn(e.target.value)},opts.map(o=>Array.isArray(o)?h("option",{value:o[0]},o[1]):h("option",{value:o},o)));
+const today=()=>new Date().toLocaleDateString("en-CA"),fd=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const addD=(d,n)=>{const x=new Date(d+"T00:00");x.setDate(x.getDate()+n);return x.toLocaleDateString("en-CA")};

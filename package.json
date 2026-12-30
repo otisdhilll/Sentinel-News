@@ -1,0 +1,9 @@
+{
+  "name": "sentinel-news",
+  "private": true,
+  "version": "3.0.0-alpha.14.6",
+  "devDependencies": {
+    "maplibre-gl": "5.20.2",
+    "playwright": "1.66.1"
+  }
+}

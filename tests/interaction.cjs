@@ -1,0 +1,70 @@
+const {run,assert}=require('./harness.cjs');
+run(async page=>{
+ const p=await page();
+ await p.waitForFunction(()=>probe.geo.diagnostics.loaded);
+ const button=name=>p.getByRole('button',{name,exact:true});
+ const stable=async label=>{
+   await p.waitForTimeout(350);
+   const state=await p.evaluate(()=>[canvas===probe.geo.map.getCanvas(),probe.geo.diagnostics.initCount,probe.geo.view(),window.orig]);
+   assert(state[0]&&state[1]===1,label);assert.deepEqual(state[2],state[3],label);
+   console.log('PASS',label);
+ };
+ const mark=()=>p.evaluate(()=>{window.orig=probe.geo.view();window.canvas=probe.geo.map.getCanvas()});
+ await mark();
+ await p.locator('#time-filter').selectOption('3');
+ assert.equal(await p.locator('#wire .report-row').count(),1);
+ await p.locator('#region-filter').selectOption('London');await stable('time + geographic filters');
+ await p.locator('#region-filter').selectOption('all');await p.locator('#time-filter').selectOption('all');
+ for(const name of ['news','media','grid'])for(let i=0;i<2;i++)await p.locator('#layer-'+name).click();
+ for(let i=0;i<2;i++)await p.locator('#situation').click();
+ await stable('layer and Situation Room changes');
+ await p.locator('#layer-cams').click();
+ await button('Test mode: off').click();
+ assert.equal(await p.locator('[aria-label="Open camera: Sydney skyline"]').count(),0);
+ await p.getByLabel('Open camera: Lisbon panorama').click();
+ assert.match(await p.innerText('.sv-focus'),/Lisbon panorama/);
+ await stable('camera click');
+ await p.locator('#dock-grip').press('ArrowLeft');
+ await stable('dock resize');
+ await button('Minimize video dock').click();await button('Restore video').click();
+ await stable('minimize / restore');
+ await button('Grid').click();await button('Change grid size').click();
+ assert.equal(await p.locator('.sv-grid .sv-card').count(),6);
+ await p.locator('.sv-dock select').selectOption('Europe');assert.equal(await p.locator('.sv-grid .sv-card').count(),2);
+ await button('Test mode: on').click();
+ await p.waitForFunction(()=>document.querySelector('.sv-status').textContent.includes('not configured'));
+ await p.route('https://www.youtube-nocookie.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Fixture player</p>'}));
+ await p.route('https://www.youtube.com/iframe_api',r=>r.fulfill({contentType:'application/javascript',body:`
+   window.mutes=0;window.plays=0;
+   window.YT={PlayerState:{PLAYING:1},Player:class {
+     constructor(el,{events}){this.events=events;queueMicrotask(()=>events.onReady({target:this}))}
+     mute(){mutes++}playVideo(){plays++;this.events.onStateChange({data:1})}destroy(){}
+   }};
+   onYouTubeIframeAPIReady();`}));
+ await button('Broadcast News').click();await button('Single focus').click();
+ await p.waitForFunction(()=>window.plays===1);await p.evaluate(()=>window.player=document.querySelector('.sv-dock iframe'));
+ await button('Toggle wide video dock').click();await p.locator('#layer-news').click();
+ await p.evaluate(()=>{probe.WW.items.push({...probe.WW.items[0],id:'b',u:'https://example.org/b',t:'Test only • Lisbon earthquake'});probe.render()});
+ await stable('player and feed refresh');
+ assert.deepEqual(await p.evaluate(()=>[mutes,plays,player.isConnected,document.querySelectorAll('iframe').length]),[1,1,true,1]);
+ await button('Close video dock').click();assert.equal(await p.locator('iframe').count(),0);
+ await p.locator('#layer-news').click();
+ await p.locator('#city-search').fill('Lisbon');
+ await button('Locate city').click();
+ await p.waitForFunction(()=>probe.geo.map.getZoom()>11.9&&!probe.geo.map.isMoving()&&probe.geo.map.queryRenderedFeatures().some(f=>f.sourceLayer==='transportation'),null,{timeout:18000});
+ console.log('PASS real Lisbon street layers');
+ const r=await p.locator('#vector canvas').boundingBox();
+ await p.mouse.move(r.x+r.width*.6,r.y+r.height*.6);await p.mouse.wheel(0,-210);await p.waitForTimeout(850);
+ assert(await p.evaluate(()=>probe.geo.map.getZoom()>12&&document.querySelector('#cursor-coord').textContent.includes('°')));
+ await p.mouse.down();await p.mouse.move(r.x+r.width*.5,r.y+r.height*.4,{steps:6});await p.mouse.up();
+ await p.waitForTimeout(1000);
+ await p.waitForFunction(()=>!probe.geo.map.isMoving());
+ await mark();await stable('wheel zoom, cursor and drag');
+ await p.getByLabel('Switch map provider').click();
+ await p.getByLabel('Switch map provider').click();
+ await p.waitForFunction(()=>probe.geo.diagnostics.loaded);
+ const delta=await p.evaluate(()=>Math.abs(probe.geo.view().zoom-orig.zoom)+Math.abs(probe.geo.view().center[0]-orig.center[0])+Math.abs(probe.geo.view().center[1]-orig.center[1]));
+ assert(delta<1e-4);
+ console.log('PASS explicit offline and return preserved street viewport');
+ assert.deepEqual(p.errors,[]);
+});
